@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>график</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: linear-gradient(135deg, #fdf6f9 0%, #fdf9f0 50%, #f5f3f7 100%);
+      --card-main: linear-gradient(145deg, rgba(254, 245, 249, 0.96) 0%, rgba(253, 249, 238, 0.95) 52%, rgba(244, 241, 247, 0.96) 100%);
+      --card-work: linear-gradient(160deg, rgba(255, 251, 253, 0.92) 0%, rgba(254, 249, 239, 0.88) 58%, rgba(246, 244, 248, 0.9) 100%);
+      --card-work-done: linear-gradient(155deg, rgba(250, 232, 239, 0.82) 0%, rgba(252, 244, 224, 0.82) 56%, rgba(242, 238, 245, 0.85) 100%);
+      --card-off: linear-gradient(160deg, rgba(245, 242, 247, 0.88) 0%, rgba(251, 241, 245, 0.84) 55%, rgba(252, 248, 237, 0.86) 100%);
+      --panel-soft: linear-gradient(135deg, rgba(255, 250, 252, 0.82) 0%, rgba(253, 248, 237, 0.78) 55%, rgba(245, 242, 247, 0.82) 100%);
+
+      --pink-soft: #f2d5e0;
+      --pink-mid: #e6bfce;
+      --yellow-soft: #f8eccb;
+      --yellow-mid: #eedda9;
+      --gray-soft: #e6e2e8;
+      --gray-mid: #d7d1db;
+
+      --border-soft: rgba(218, 198, 208, 0.58);
+      --border-lace: rgba(216, 192, 204, 0.45);
+      --border-today: rgba(226, 184, 201, 0.88);
+
+      --text-main: #7a6f75;
+      --text-soft: #978c92;
+      --text-muted: #b1a7ad;
+
+      --shadow-soft: 0 10px 30px rgba(188, 166, 178, 0.14);
+      --shadow-card: 0 4px 14px rgba(186, 168, 178, 0.1);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 14px;
+    }
+
+    .widget {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      background: var(--card-main);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 22px 22px;
+      overflow: hidden;
+    }
+
+    .widget::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px dashed var(--border-lace);
+      border-radius: 20px;
+      pointer-events: none;
+    }
+
+    /* Soft ambient pastel glows */
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(42px);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-pink {
+      width: 240px;
+      height: 240px;
+      top: -80px;
+      left: -60px;
+      background: radial-gradient(circle, #f8dbe7 0%, transparent 72%);
+    }
+    .glow-yellow {
+      width: 260px;
+      height: 260px;
+      top: -70px;
+      right: 60px;
+      background: radial-gradient(circle, #fbf0ce 0%, transparent 72%);
+    }
+    .glow-gray {
+      width: 260px;
+      height: 260px;
+      bottom: -90px;
+      right: -50px;
+      background: radial-gradient(circle, #e5e0ea 0%, transparent 72%);
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 34px;
+      font-weight: 600;
+      font-style: italic;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+    }
+
+    .bow-icon {
+      width: 28px;
+      height: 20px;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .schedule-tag {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      background: linear-gradient(120deg, rgba(246, 224, 233, 0.72), rgba(250, 241, 214, 0.72));
+      border: 1px solid rgba(226, 206, 215, 0.55);
+      border-radius: var(--radius-pill);
+      padding: 3px 10px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Date controls */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn, .today-btn, .date-picker-wrap {
+      background: linear-gradient(135deg, rgba(255, 250, 252, 0.9), rgba(252, 247, 236, 0.85));
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      height: 31px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn {
+      width: 31px;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover, .today-btn:hover {
+      background: linear-gradient(135deg, rgba(248, 229, 237, 0.9), rgba(251, 242, 218, 0.9));
+      border-color: var(--border-today);
+    }
+
+    .today-btn {
+      padding: 0 12px;
+      cursor: pointer;
+      color: var(--text-soft);
+    }
+
+    .date-picker-wrap {
+      position: relative;
+      padding: 0 11px;
+      gap: 6px;
+    }
+
+    .date-input {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      width: 112px;
+    }
+
+    .date-input::-webkit-calendar-picker-indicator {
+      opacity: 0.45;
+      cursor: pointer;
+    }
+
+    .range-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    /* Fluttershy avatar slot */
+    .mascot-area {
+      position: relative;
+      width: 122px;
+      height: 108px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mascot-aura {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 238, 203, 0.72) 0%, rgba(245, 218, 229, 0.46) 55%, transparent 74%);
+      pointer-events: none;
+    }
+
+    .mascot-empty {
+      position: relative;
+      z-index: 1;
+      width: 114px;
+      height: 98px;
+      border-radius: 20px;
+      border: 1.5px dashed rgba(215, 187, 199, 0.78);
+      background: linear-gradient(145deg, rgba(254, 245, 249, 0.85), rgba(253, 248, 233, 0.85), rgba(243, 240, 246, 0.85));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-soft);
+      font-size: 11.5px;
+      text-align: center;
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .mascot-empty:hover {
+      border-color: var(--pink-mid);
+      transform: translateY(-1px);
+      background: linear-gradient(145deg, rgba(252, 236, 243, 0.9), rgba(252, 244, 221, 0.9));
+    }
+
+    .mascot-preview {
+      position: relative;
+      z-index: 1;
+      width: 122px;
+      height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mascot-img {
+      max-width: 122px;
+      max-height: 108px;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 10px rgba(188, 165, 176, 0.24));
+      transition: transform 0.28s ease;
+      user-select: none;
+    }
+
+    .mascot-preview:hover .mascot-img {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .mascot-edit-btn {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      opacity: 0;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 250, 252, 0.92);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 10.5px;
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .mascot-preview:hover .mascot-edit-btn {
+      opacity: 1;
+    }
+
+    /* Stats & Salary section */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--panel-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .period-tabs {
+      display: inline-flex;
+      background: linear-gradient(120deg, rgba(238, 234, 241, 0.72), rgba(249, 237, 242, 0.72));
+      border: 1px solid rgba(220, 204, 212, 0.5);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f8e4ec 0%, #fbf1d6 100%);
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(190, 170, 180, 0.16);
+    }
+
+    .progress-metrics {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .metric-big {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .metric-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .hours-chip {
+      font-size: 12px;
+      color: var(--text-soft);
+      background: linear-gradient(135deg, rgba(251, 243, 219, 0.8), rgba(246, 230, 237, 0.75));
+      border: 1px solid rgba(228, 212, 202, 0.55);
+      border-radius: var(--radius-pill);
+      padding: 3px 10px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, rgba(235, 230, 238, 0.78), rgba(245, 238, 242, 0.82));
+      border: 1px solid rgba(220, 206, 214, 0.48);
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #efcad8 0%, #f5e2b3 52%, #d8d0df 100%);
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Salary Panel */
+    .salary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .salary-label {
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .salary-period-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(244, 238, 242, 0.8);
+      border-radius: var(--radius-pill);
+      padding: 2px 9px;
+      border: 1px solid rgba(223, 209, 217, 0.45);
+    }
+
+    .salary-main {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 31px;
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--text-main);
+    }
+
+    .salary-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .salary-pill {
+      background: linear-gradient(145deg, rgba(255, 250, 252, 0.88), rgba(252, 247, 234, 0.85), rgba(244, 241, 247, 0.88));
+      border: 1px solid rgba(222, 206, 215, 0.52);
+      border-radius: 11px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .salary-pill span:first-child {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .salary-pill span:last-child {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Week Grid */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .day-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      padding: 12px 12px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: var(--shadow-card);
+      transition: all 0.24s ease;
+    }
+
+    .day-card.work {
+      background: var(--card-work);
+    }
+
+    .day-card.work.full-done {
+      background: var(--card-work-done);
+      border-color: rgba(226, 194, 208, 0.78);
+    }
+
+    .day-card.off {
+      background: var(--card-off);
+      justify-content: space-between;
+      min-height: 150px;
+    }
+
+    .day-card.is-today {
+      border: 1.5px solid var(--border-today);
+      box-shadow: 0 6px 18px rgba(219, 182, 198, 0.22);
+    }
+
+    .day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .day-name-group {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .day-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .day-date {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .day-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      color: var(--text-soft);
+      background: linear-gradient(120deg, rgba(246, 232, 238, 0.8), rgba(251, 244, 224, 0.8));
+      border: 1px solid rgba(224, 206, 215, 0.52);
+      white-space: nowrap;
+    }
+
+    .day-badge.done {
+      background: linear-gradient(120deg, rgba(244, 215, 227, 0.88), rgba(250, 238, 205, 0.88));
+      color: var(--text-main);
+    }
+
+    .day-badge.today-pill {
+      background: linear-gradient(120deg, #f5d8e4, #f9ecc8);
+      color: var(--text-main);
+    }
+
+    /* Slots */
+    .slots {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(255, 253, 254, 0.72), rgba(252, 248, 240, 0.68));
+      border: 1px solid rgba(224, 211, 218, 0.52);
+      transition: all 0.2s ease;
+    }
+
+    .slot-row.checked {
+      background: linear-gradient(135deg, rgba(248, 229, 237, 0.74), rgba(252, 244, 221, 0.74));
+      border-color: rgba(228, 198, 210, 0.7);
+    }
+
+    .slot-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(212, 184, 197, 0.9);
+      background: rgba(255, 252, 253, 0.92);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .slot-row.checked .check-box {
+      background: linear-gradient(135deg, #ecc5d5, #f5e2b3);
+      border-color: rgba(214, 180, 195, 0.95);
+    }
+
+    .check-mark {
+      width: 11px;
+      height: 11px;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.18s ease;
+    }
+
+    .slot-row.checked .check-mark {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .slot-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .slot-row.checked .slot-name {
+      color: var(--text-soft);
+    }
+
+    .time-input {
+      width: 54px;
+      height: 24px;
+      border: 1px solid rgba(220, 204, 212, 0.65);
+      border-radius: 8px;
+      background: rgba(255, 253, 254, 0.88);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      transition: all 0.18s ease;
+    }
+
+    .time-input:focus {
+      border-color: var(--pink-mid);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(242, 213, 224, 0.45);
+    }
+
+    /* Daily Salary input */
+    .day-salary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(220, 204, 212, 0.5);
+    }
+
+    .day-salary-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .salary-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: linear-gradient(120deg, rgba(255, 252, 253, 0.9), rgba(253, 248, 236, 0.88));
+      border: 1px solid rgba(220, 204, 212, 0.62);
+      border-radius: 9px;
+      padding: 2px 7px;
+      transition: all 0.18s ease;
+    }
+
+    .salary-input-wrap:focus-within {
+      border-color: var(--pink-mid);
+      box-shadow: 0 0 0 2px rgba(248, 236, 203, 0.55);
+    }
+
+    .dollar-sign {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .salary-input {
+      width: 58px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    .salary-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Day Off card body */
+    .off-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 4px;
+      text-align: center;
+    }
+
+    .off-butterfly {
+      width: 30px;
+      height: 24px;
+      opacity: 0.78;
+    }
+
+    .off-label {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-style: italic;
+      color: var(--text-soft);
+      letter-spacing: 0.03em;
+    }
+
+    /* Modal for Fluttershy image */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(140, 124, 134, 0.22);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(150deg, #fef6f9 0%, #fdf9ee 55%, #f5f2f7 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(146, 126, 138, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 23px;
+      font-style: italic;
+      color: var(--text-main);
+    }
+
+    .modal-btn {
+      width: 100%;
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(249, 232, 239, 0.9), rgba(252, 244, 222, 0.9));
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .modal-btn:hover {
+      border-color: var(--pink-mid);
+    }
+
+    .modal-btn.secondary {
+      background: rgba(255, 252, 253, 0.85);
+      color: var(--text-soft);
+    }
+
+    .modal-url-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .modal-input {
+      flex: 1;
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      background: rgba(255, 253, 254, 0.92);
+      padding: 8px 10px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--pink-mid);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    /* Floating pastel butterfly animation */
+    .float-butterfly {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: flutterUp 1.15s ease-out forwards;
+    }
+
+    @keyframes flutterUp {
+      0% {
+        opacity: 0;
+        transform: translate(0, 4px) scale(0.7) rotate(-8deg);
+      }
+      22% {
+        opacity: 0.9;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(14px, -42px) scale(1.08) rotate(12deg);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .widget {
+        padding: 15px 14px 16px;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        align-items: flex-start;
+      }
+      .mascot-area {
+        width: 102px;
+        height: 92px;
+      }
+      .mascot-empty {
+        width: 98px;
+        height: 86px;
+      }
+      .mascot-img {
+        max-width: 102px;
+        max-height: 92px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="widget">
+    <div class="glow glow-pink"></div>
+    <div class="glow glow-yellow"></div>
+    <div class="glow glow-gray"></div>
+
+    <div class="content">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-left">
+          <div class="title-row">
+            <h1 class="title">график</h1>
+            <svg class="bow-icon" viewBox="0 0 44 30" fill="none" aria-hidden="true">
+              <path d="M21 15C16 7 6 5 4 12C2 18 11 22 21 15Z" fill="#f2cedd" stroke="#d8b2c2" stroke-width="1.3"/>
+              <path d="M23 15C28 7 38 5 40 12C42 18 33 22 23 15Z" fill="#f7e7be" stroke="#dec99a" stroke-width="1.3"/>
+              <path d="M20 17L14 27M24 17L30 27" stroke="#d8b6c4" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="22" cy="15" r="3.4" fill="#f6dde7" stroke="#d8b2c2" stroke-width="1.3"/>
+            </svg>
+            <span class="schedule-tag">5/2 · ср, чт выходные</span>
+          </div>
+
+          <div class="date-bar">
+            <button class="nav-btn" id="prevWeekBtn" title="Предыдущая неделя" aria-label="Предыдущая неделя">‹</button>
+            <label class="date-picker-wrap">
+              <input type="date" id="datePicker" class="date-input" aria-label="Выбрать дату" />
+            </label>
+            <button class="nav-btn" id="nextWeekBtn" title="Следующая неделя" aria-label="Следующая неделя">›</button>
+            <button class="today-btn" id="todayBtn">сегодня</button>
+            <span class="range-label" id="weekRangeLabel"></span>
+          </div>
+        </div>
+
+        <div class="mascot-area">
+          <div class="mascot-aura"></div>
+          <button class="mascot-empty" id="mascotEmptyBtn" type="button">
+            <svg width="20" height="16" viewBox="0 0 32 24" fill="none" aria-hidden="true">
+              <path d="M16 12C12 4 4 3 3 9C2 14 9 16 16 12Z" fill="#f3d2df"/>
+              <path d="M16 12C20 4 28 3 29 9C30 14 23 16 16 12Z" fill="#f8eac5"/>
+              <path d="M16 12C13 15 8 18 10 21C12 23 15 19 16 14Z" fill="#f5dde7"/>
+              <path d="M16 12C19 15 24 18 22 21C20 23 17 19 16 14Z" fill="#f9efd2"/>
+            </svg>
+            <span>+ добавить поняшку</span>
+          </button>
+
+          <div class="mascot-preview" id="mascotPreview" style="display: none;">
+            <img id="mascotImg" class="mascot-img" alt="Флаттершай" />
+            <button class="mascot-edit-btn" id="mascotEditBtn" type="button">изменить</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Summary & Salary -->
+      <section class="summary-grid">
+        <div class="panel">
+          <div class="panel-top">
+            <div class="period-tabs" role="tablist">
+              <button class="tab-btn active" data-period="week" type="button">неделя</button>
+              <button class="tab-btn" data-period="month" type="button">месяц</button>
+              <button class="tab-btn" data-period="year" type="button">год</button>
+            </div>
+            <span class="hours-chip" id="hoursSummary">0 ч</span>
+          </div>
+
+          <div class="progress-metrics">
+            <div class="metric-big">
+              <span class="metric-value" id="shiftsDoneText">0</span>
+              <span class="metric-sub" id="shiftsTargetText">/ 5 смен</span>
+            </div>
+            <span class="metric-sub" id="percentText">0%</span>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="salary-header">
+            <span class="salary-label">зарплата</span>
+            <span class="salary-period-badge" id="salaryPeriodBadge">за неделю</span>
+          </div>
+          <div class="salary-main" id="salaryMain">$0</div>
+          <div class="salary-pills">
+            <div class="salary-pill">
+              <span>неделя</span>
+              <span id="salWeek">$0</span>
+            </div>
+            <div class="salary-pill">
+              <span>месяц</span>
+              <span id="salMonth">$0</span>
+            </div>
+            <div class="salary-pill">
+              <span>год</span>
+              <span id="salYear">$0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Week Cards -->
+      <section class="week-grid" id="weekGrid"></section>
+    </div>
+  </main>
+
+  <!-- Image Upload / URL Modal -->
+  <div class="modal-backdrop" id="mascotModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-title">картинка поняшки</div>
+      <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+      <button class="modal-btn" id="uploadFileBtn" type="button">загрузить PNG с устройства</button>
+
+      <div class="modal-url-row">
+        <input type="url" id="urlInput" class="modal-input" placeholder="или вставь прямую ссылку..." />
+        <button class="modal-btn secondary" id="saveUrlBtn" type="button" style="width: auto; padding: 8px 12px;">ок</button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="removeImgBtn" type="button">убрать</button>
+        <button class="modal-btn secondary" id="closeModalBtn" type="button">закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA_KEY = 'fluttershy_coquette_schedule_v3';
+    const AVATAR_KEY = 'fluttershy_coquette_avatar';
+
+    const DAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const OFF_INDICES = new Set([2, 3]); // Среда (2) и Четверг (3) при Пн = 0
+
+    const DEFAULT_MORNING = 4;
+    const DEFAULT_AFTERNOON = 2;
+
+    let store = loadStore();
+    let activeDate = new Date();
+    let activePeriod = 'week';
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(DATA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (_) {}
+      return { days: {} };
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(DATA_KEY, JSON.stringify(store));
+      } catch (_) {}
+    }
+
+    function toISODate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function fromISODate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getMonday(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay(); // 0 = Вс, 1 = Пн...
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function isWorkDay(date) {
+      const jsDay = date.getDay(); // 3 = Ср, 4 = Чт
+      return jsDay !== 3 && jsDay !== 4;
+    }
+
+    function getDayRecord(iso) {
+      if (!store.days[iso]) {
+        return {
+          mDone: false,
+          aDone: false,
+          mHours: DEFAULT_MORNING,
+          aHours: DEFAULT_AFTERNOON,
+          salary: ''
+        };
+      }
+      const r = store.days[iso];
+      return {
+        mDone: Boolean(r.mDone),
+        aDone: Boolean(r.aDone),
+        mHours: typeof r.mHours === 'number' && !isNaN(r.mHours) ? r.mHours : DEFAULT_MORNING,
+        aHours: typeof r.aHours === 'number' && !isNaN(r.aHours) ? r.aHours : DEFAULT_AFTERNOON,
+        salary: r.salary !== undefined && r.salary !== null ? String(r.salary) : ''
+      };
+    }
+
+    function updateDayRecord(iso, patch) {
+      const current = getDayRecord(iso);
+      store.days[iso] = { ...current, ...patch };
+      saveStore();
+    }
+
+    // Гибкий парсер времени: понимает "4", "2", "1:30", "1.30", "1,30", "1.5", "0:45"
+    function parseHours(raw) {
+      if (raw === null || raw === undefined) return 0;
+      const cleaned = String(raw).trim().toLowerCase().replace(/ч|h|мин|м/g, '').trim();
+      if (!cleaned) return 0;
+
+      if (cleaned.includes(':')) {
+        const [hStr, mStr = '0'] = cleaned.split(':');
+        const h = parseInt(hStr, 10) || 0;
+        const m = parseInt(mStr, 10) || 0;
+        return Math.max(0, Math.min(24, h + m / 60));
+      }
+
+      const dotMatch = cleaned.match(/^(\d+)[.,](\d+)$/);
+      if (dotMatch) {
+        const h = parseInt(dotMatch[1], 10) || 0;
+        const fracStr = dotMatch[2];
+        const fracNum = parseInt(fracStr, 10) || 0;
+        // Если ввели две цифры вида 1.30, 1.15, 1.45, 0.30 (кроме 1.50/1.25/1.75) -> трактуем как минуты
+        if (fracStr.length === 2 && fracNum < 60 && fracNum !== 50 && fracNum !== 25 && fracNum !== 75) {
+          return Math.max(0, Math.min(24, h + fracNum / 60));
+        }
+        const dec = parseFloat(`${h}.${fracStr}`);
+        return Math.max(0, Math.min(24, isNaN(dec) ? 0 : dec));
+      }
+
+      const num = parseFloat(cleaned.replace(',', '.'));
+      return Math.max(0, Math.min(24, isNaN(num) ? 0 : num));
+    }
+
+    function formatHoursInput(hours) {
+      const totalMin = Math.round((hours || 0) * 60);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${h}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatHoursSummary(hours) {
+      const totalMin = Math.round((hours || 0) * 60);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      if (m === 0) return `${h} ч`;
+      if (h === 0) return `${m} м`;
+      return `${h} ч ${m} м`;
+    }
+
+    function parseMoney(raw) {
+      if (raw === null || raw === undefined) return 0;
+      const cleaned = String(raw).replace(/[^0-9.,]/g, '').replace(',', '.');
+      const num = parseFloat(cleaned);
+      return isNaN(num) || num < 0 ? 0 : num;
+    }
+
+    function formatMoney(amount) {
+      const rounded = Math.round(amount * 100) / 100;
+      if (Number.isInteger(rounded)) {
+        return `$${rounded.toLocaleString('en-US')}`;
+      }
+      return `$${rounded.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function formatShiftCount(n) {
+      if (Number.isInteger(n)) return String(n);
+      return n.toFixed(1).replace('.', ',');
+    }
+
+    function getDayShiftProgress(rec) {
+      // Утро + День = 1 смена (каждая галочка = 0.5 смены, обе вместе = ровно 1 смена)
+      if (rec.mDone && rec.aDone) return 1;
+      if (rec.mDone || rec.aDone) return 0.5;
+      return 0;
+    }
+
+    function calcStatsForRange(startDate, endDate) {
+      let totalWorkDays = 0;
+      let doneShifts = 0;
+      let doneHours = 0;
+      let totalSalary = 0;
+
+      const cursor = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+      while (cursor <= endDate) {
+        if (isWorkDay(cursor)) {
+          totalWorkDays++;
+          const rec = getDayRecord(toISODate(cursor));
+          doneShifts += getDayShiftProgress(rec);
+          if (rec.mDone) doneHours += rec.mHours;
+          if (rec.aDone) doneHours += rec.aHours;
+          totalSalary += parseMoney(rec.salary);
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      return { totalWorkDays, doneShifts, doneHours, totalSalary };
+    }
+
+    function getPeriodBounds(period, refDate) {
+      if (period === 'week') {
+        const start = getMonday(refDate);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        return { start, end, label: 'за неделю' };
+      }
+      if (period === 'month') {
+        const start = new Date(refDate.getFullYear(), refDate.getMonth(), 1);
+        const end = new Date(refDate.getFullYear(), refDate.getMonth() + 1, 0);
+        return { start, end, label: 'за месяц' };
+      }
+      const start = new Date(refDate.getFullYear(), 0, 1);
+      const end = new Date(refDate.getFullYear(), 11, 31);
+      return { start, end, label: 'за год' };
+    }
+
+    function spawnButterfly(x, y) {
+      const el = document.createElement('div');
+      el.className = 'float-butterfly';
+      el.style.left = `${x - 10}px`;
+      el.style.top = `${y - 10}px`;
+      el.innerHTML = `
+        <svg width="22" height="18" viewBox="0 0 32 24" fill="none">
+          <path d="M16 12C12 4 4 3 3 9C2 14 9 16 16 12Z" fill="#f1c5d7"/>
+          <path d="M16 12C20 4 28 3 29 9C30 14 23 16 16 12Z" fill="#f7e6b8"/>
+          <path d="M16 12C13 15 8 18 10 21C12 23 15 19 16 14Z" fill="#f5dae5"/>
+          <path d="M16 12C19 15 24 18 22 21C20 23 17 19 16 14Z" fill="#f9eed0"/>
+        </svg>
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+
+    function renderStats() {
+      const weekBounds = getPeriodBounds('week', activeDate);
+      const monthBounds = getPeriodBounds('month', activeDate);
+      const yearBounds = getPeriodBounds('year', activeDate);
+
+      const weekStats = calcStatsForRange(weekBounds.start, weekBounds.end);
+      const monthStats = calcStatsForRange(monthBounds.start, monthBounds.end);
+      const yearStats = calcStatsForRange(yearBounds.start, yearBounds.end);
+
+      const activeStats =
+        activePeriod === 'week' ? weekStats :
+        activePeriod === 'month' ? monthStats : yearStats;
+
+      const activeLabel =
+        activePeriod === 'week' ? weekBounds.label :
+        activePeriod === 'month' ? monthBounds.label : yearBounds.label;
+
+      const pct = activeStats.totalWorkDays > 0
+        ? Math.min(100, Math.round((activeStats.doneShifts / activeStats.totalWorkDays) * 100))
+        : 0;
+
+      document.getElementById('shiftsDoneText').textContent = formatShiftCount(activeStats.doneShifts);
+      document.getElementById('shiftsTargetText').textContent = `/ ${activeStats.totalWorkDays} смен`;
+      document.getElementById('percentText').textContent = `${pct}%`;
+      document.getElementById('hoursSummary').textContent = formatHoursSummary(activeStats.doneHours);
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      document.getElementById('salaryPeriodBadge').textContent = activeLabel;
+      document.getElementById('salaryMain').textContent = formatMoney(activeStats.totalSalary);
+      document.getElementById('salWeek').textContent = formatMoney(weekStats.totalSalary);
+      document.getElementById('salMonth').textContent = formatMoney(monthStats.totalSalary);
+      document.getElementById('salYear').textContent = formatMoney(yearStats.totalSalary);
+    }
+
+    function renderWeek() {
+      const monday = getMonday(activeDate);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      document.getElementById('datePicker').value = toISODate(activeDate);
+      document.getElementById('weekRangeLabel').textContent =
+        `${monday.getDate()} ${MONTHS_SHORT[monday.getMonth()]} — ${sunday.getDate()} ${MONTHS_SHORT[sunday.getMonth()]}`;
+
+      const todayISO = toISODate(new Date());
+      const grid = document.getElementById('weekGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const iso = toISODate(d);
+        const isToday = iso === todayISO;
+        const isOff = OFF_INDICES.has(i);
+
+        const card = document.createElement('article');
+
+        if (isOff) {
+          card.className = `day-card off${isToday ? ' is-today' : ''}`;
+          card.innerHTML = `
+            <div class="day-head">
+              <div class="day-name-group">
+                <span class="day-name">${DAY_NAMES[i]}</span>
+                <span class="day-date">${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}</span>
+              </div>
+              ${isToday ? '<span class="day-badge today-pill">сегодня</span>' : ''}
+            </div>
+            <div class="off-body">
+              <svg class="off-butterfly" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+                <path d="M18 14C13 5 4 4 3 10C2 16 10 18 18 14Z" fill="#f1d0de" stroke="#d9b6c5" stroke-width="1"/>
+                <path d="M18 14C23 5 32 4 33 10C34 16 26 18 18 14Z" fill="#f7e9c3" stroke="#dfd0a7" stroke-width="1"/>
+                <path d="M18 14C14 18 9 21 11 24C13 26 17 22 18 16Z" fill="#f4dce6" stroke="#d9b6c5" stroke-width="1"/>
+                <path d="M18 14C22 18 27 21 25 24C23 26 19 22 18 16Z" fill="#faf0d4" stroke="#dfd0a7" stroke-width="1"/>
+              </svg>
+              <div class="off-label">выходной</div>
+            </div>
+          `;
+          grid.appendChild(card);
+          continue;
+        }
+
+        const rec = getDayRecord(iso);
+        const shiftVal = getDayShiftProgress(rec);
+        const isFull = shiftVal === 1;
+
+        let badgeHtml = '';
+        if (isFull) {
+          badgeHtml = '<span class="day-badge done">1 смена</span>';
+        } else if (shiftVal === 0.5) {
+          badgeHtml = '<span class="day-badge">½ смены</span>';
+        } else if (isToday) {
+          badgeHtml = '<span class="day-badge today-pill">сегодня</span>';
+        }
+
+        card.className = `day-card work${isFull ? ' full-done' : ''}${isToday ? ' is-today' : ''}`;
+        card.innerHTML = `
+          <div class="day-head">
+            <div class="day-name-group">
+              <span class="day-name">${DAY_NAMES[i]}</span>
+              <span class="day-date">${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}</span>
+            </div>
+            ${badgeHtml}
+          </div>
+
+          <div class="slots">
+            <div class="slot-row${rec.mDone ? ' checked' : ''}" data-slot="m">
+              <div class="slot-left" role="checkbox" aria-checked="${rec.mDone}" tabindex="0">
+                <span class="check-box">
+                  <svg class="check-mark" viewBox="0 0 12 12" fill="none">
+                    <path d="M2.2 6.2L4.8 8.8L9.8 3.4" stroke="#7a6f75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="slot-name">утро</span>
+              </div>
+              <input
+                type="text"
+                class="time-input"
+                value="${formatHoursInput(rec.mHours)}"
+                title="Например: 4, 1:30 или 1.5"
+                aria-label="Часы утром"
+              />
+            </div>
+
+            <div class="slot-row${rec.aDone ? ' checked' : ''}" data-slot="a">
+              <div class="slot-left" role="checkbox" aria-checked="${rec.aDone}" tabindex="0">
+                <span class="check-box">
+                  <svg class="check-mark" viewBox="0 0 12 12" fill="none">
+                    <path d="M2.2 6.2L4.8 8.8L9.8 3.4" stroke="#7a6f75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="slot-name">день</span>
+              </div>
+              <input
+                type="text"
+                class="time-input"
+                value="${formatHoursInput(rec.aHours)}"
+                title="Например: 2, 1:30 или 1.5"
+                aria-label="Часы днём"
+              />
+            </div>
+          </div>
+
+          <div class="day-salary-row">
+            <span class="day-salary-label">за смену</span>
+            <label class="salary-input-wrap">
+              <span class="dollar-sign">$</span>
+              <input
+                type="text"
+                inputmode="decimal"
+                class="salary-input"
+                placeholder="0"
+                value="${rec.salary}"
+                aria-label="Зарплата в долларах"
+              />
+            </label>
+          </div>
+        `;
+
+        // Toggle morning / afternoon checkboxes
+        card.querySelectorAll('.slot-row').forEach((row) => {
+          const slot = row.dataset.slot;
+          const toggleEl = row.querySelector('.slot-left');
+          const timeInput = row.querySelector('.time-input');
+
+          const toggle = (ev) => {
+            const cur = getDayRecord(iso);
+            const nextVal = slot === 'm' ? !cur.mDone : !cur.aDone;
+            updateDayRecord(iso, slot === 'm' ? { mDone: nextVal } : { aDone: nextVal });
+            if (nextVal && ev && ev.clientX) {
+              spawnButterfly(ev.clientX, ev.clientY);
+            }
+            renderWeek();
+            renderStats();
+          };
+
+          toggleEl.addEventListener('click', toggle);
+          toggleEl.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              toggle();
+            }
+          });
+
+          timeInput.addEventListener('input', () => {
+            const parsed = parseHours(timeInput.value);
+            updateDayRecord(iso, slot === 'm' ? { mHours: parsed } : { aHours: parsed });
+            renderStats();
+          });
+
+          timeInput.addEventListener('blur', () => {
+            const parsed = parseHours(timeInput.value);
+            updateDayRecord(iso, slot === 'm' ? { mHours: parsed } : { aHours: parsed });
+            timeInput.value = formatHoursInput(parsed);
+            renderStats();
+          });
+        });
+
+        // Daily salary manual input
+        const salInput = card.querySelector('.salary-input');
+        salInput.addEventListener('input', () => {
+          const clean = salInput.value.replace(/[^0-9.,]/g, '');
+          if (clean !== salInput.value) salInput.value = clean;
+          updateDayRecord(iso, { salary: clean });
+          renderStats();
+        });
+
+        grid.appendChild(card);
+      }
+    }
+
+    // Period tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activePeriod = btn.dataset.period;
+        renderStats();
+      });
+    });
+
+    // Date navigation
+    document.getElementById('prevWeekBtn').addEventListener('click', () => {
+      activeDate.setDate(activeDate.getDate() - 7);
+      renderWeek();
+      renderStats();
+    });
+
+    document.getElementById('nextWeekBtn').addEventListener('click', () => {
+      activeDate.setDate(activeDate.getDate() + 7);
+      renderWeek();
+      renderStats();
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      activeDate = new Date();
+      renderWeek();
+      renderStats();
+    });
+
+    document.getElementById('datePicker').addEventListener('change', (e) => {
+      if (e.target.value) {
+        activeDate = fromISODate(e.target.value);
+        renderWeek();
+        renderStats();
+      }
+    });
+
+    // Fluttershy mascot image logic
+    const modal = document.getElementById('mascotModal');
+    const mascotEmptyBtn = document.getElementById('mascotEmptyBtn');
+    const mascotPreview = document.getElementById('mascotPreview');
+    const mascotImg = document.getElementById('mascotImg');
+    const mascotEditBtn = document.getElementById('mascotEditBtn');
+    const fileInput = document.getElementById('fileInput');
+    const urlInput = document.getElementById('urlInput');
+
+    function applyAvatar(src) {
+      if (src) {
+        mascotImg.src = src;
+        mascotEmptyBtn.style.display = 'none';
+        mascotPreview.style.display = 'flex';
+      } else {
+        mascotImg.removeAttribute('src');
+        mascotPreview.style.display = 'none';
+        mascotEmptyBtn.style.display = 'flex';
+      }
+    }
+
+    mascotImg.addEventListener('error', () => {
+      applyAvatar('');
+    });
+
+    function openModal() {
+      urlInput.value = '';
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+    }
+
+    mascotEmptyBtn.addEventListener('click', openModal);
+    mascotEditBtn.addEventListener('click', openModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById('uploadFileBtn').addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        try { localStorage.setItem(AVATAR_KEY, dataUrl); } catch (_) {}
+        applyAvatar(dataUrl);
+        closeModal();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('saveUrlBtn').addEventListener('click', () => {
+      const url = urlInput.value.trim();
+      if (!url) return;
+      try { localStorage.setItem(AVATAR_KEY, url); } catch (_) {}
+      applyAvatar(url);
+      closeModal();
+    });
+
+    document.getElementById('removeImgBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(AVATAR_KEY); } catch (_) {}
+      applyAvatar('');
+      closeModal();
+    });
+
+    // Init
+    try {
+      const savedAvatar = localStorage.getItem(AVATAR_KEY);
+      if (savedAvatar) applyAvatar(savedAvatar);
+    } catch (_) {}
+
+    renderWeek();
+    renderStats();
+  </script>
+</body>
+</html>
